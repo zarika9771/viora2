@@ -6,14 +6,7 @@ plugins {
 
 android {
     namespace = "com.example.viora"
-    compileSdk = 34  // Изменили с 37 на 34
-
-    sourceSets {
-        main {
-            kotlin.srcDirs("src/main/kotlin")
-            java.srcDirs("src/main/java")
-        }
-    }
+    compileSdk = 34
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
@@ -27,7 +20,7 @@ android {
     defaultConfig {
         applicationId = "com.example.viora"
         minSdk = flutter.minSdkVersion
-        targetSdk = 34  // Изменили с 37 на 34
+        targetSdk = 34
         versionCode = 1
         versionName = "1.0.0"
     }

@@ -35,17 +35,18 @@ class AppBottomNav extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 _NavIcon(
-                  asset: 'assets/images/1.png',
+                  asset: 'assets/images/Frame (1).png',
                   active: current == AppTab.events,
                   onTap: () => onTap(AppTab.events),
                 ),
                 _NavIcon(
-                  asset: 'assets/images/2.png',
+                  asset: 'assets/images/Frame (2).png',
                   active: current == AppTab.organizers,
                   onTap: () => onTap(AppTab.organizers),
                 ),
                 _NavIcon(
-                  asset: 'assets/images/3.png',
+                  asset: 'assets/images/Frame.png',
+                  
                   active: current == AppTab.settings,
                   onTap: () => onTap(AppTab.settings),
                 ),
@@ -81,7 +82,7 @@ class _NavIcon extends StatelessWidget {
           asset,
           width: 24,
           height: 24,
-          color: active ? Color(0xFFD83DFF) : AppColors.txtLevel3,
+          color: active ? Color(0xFFD83DFF) : const Color.fromARGB(77, 221, 207, 207),
         ),
       ),
     );

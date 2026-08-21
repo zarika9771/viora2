@@ -60,7 +60,7 @@ class _OrganizerAvatarState extends State<OrganizerAvatar> {
     if (path == null) {
       child = Center(
         child: Image.asset(
-          'assets/images/photo.png',
+          'assets/images/photo.png', color: AppColors.txtLevel3,
           width: widget.placeholderIconSize,
           height: widget.placeholderIconSize,
         ),

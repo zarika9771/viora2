@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:viora/core/widgets/event_image.dart';
+import 'package:viora/features/organizers/presentation/screens/add_edit_organizer_screen.dart';
+import 'package:viora/features/organizers/presentation/widgets/organizer_avatar.dart';
 import 'package:viora/core/theme/app_colors.dart';
 import 'package:viora/core/theme/app_text_styles.dart';
 import 'package:viora/features/events/domain/entities/event.dart';
@@ -102,6 +105,7 @@ class _OrganizerInfoScreenState extends State<OrganizerInfoScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // Верхняя панель — фиксированная, не скроллится
                 Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 20,
@@ -126,7 +130,11 @@ class _OrganizerInfoScreenState extends State<OrganizerInfoScreen> {
                       ),
                       GestureDetector(
                         onTap: () {
-                          // TODO: открыть модалку Edit Organizer — следующий шаг
+                          showAddEditOrganizerDialog(
+                            context,
+                            organizer: organizer,
+                            onDeleted: () => Navigator.of(context).pop(),
+                          );
                         },
                         child: Container(
                           width: 36,
@@ -147,82 +155,98 @@ class _OrganizerInfoScreenState extends State<OrganizerInfoScreen> {
                     ],
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: _OrganizerHeaderInfo(organizer: organizer),
-                ),
-                const SizedBox(height: 20),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: _TabSwitcher(
-                    current: _tab,
-                    onChanged: (t) => setState(() => _tab = t),
-                  ),
-                ),
-                const SizedBox(height: 16),
+
+                // Всё остальное — единый скролл
                 Expanded(
-                  child: _tab == _InfoTab.current
-                      ? SingleChildScrollView(
+                  child: CustomScrollView(
+                    slivers: [
+                      SliverToBoxAdapter(
+                        child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 20),
-                          child: Column(
-                            children: [
-                              CalendarWidget(
-                                displayedMonth: displayedMonth,
-                                selectedDate: _selectedDate,
-                                eventDates: eventDatesInMonth,
-                                onDateSelected: (d) =>
-                                    setState(() => _selectedDate = d),
-                                onMonthChanged: (delta) => setState(() {
-                                  _displayedMonth = DateTime(
-                                    displayedMonth.year,
-                                    displayedMonth.month + delta,
+                          child: _OrganizerHeaderInfo(organizer: organizer),
+                        ),
+                      ),
+                      const SliverToBoxAdapter(child: SizedBox(height: 20)),
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          child: _TabSwitcher(
+                            current: _tab,
+                            onChanged: (t) => setState(() => _tab = t),
+                          ),
+                        ),
+                      ),
+                      const SliverToBoxAdapter(child: SizedBox(height: 16)),
+                      if (_tab == _InfoTab.current) ...[
+                        SliverToBoxAdapter(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 20),
+                            child: CalendarWidget(
+                              displayedMonth: displayedMonth,
+                              selectedDate: _selectedDate,
+                              eventDates: eventDatesInMonth,
+                              onDateSelected: (d) =>
+                                  setState(() => _selectedDate = d),
+                              onMonthChanged: (delta) => setState(() {
+                                _displayedMonth = DateTime(
+                                  displayedMonth.year,
+                                  displayedMonth.month + delta,
+                                );
+                                _selectedDate = null;
+                              }),
+                            ),
+                          ),
+                        ),
+                        const SliverToBoxAdapter(child: SizedBox(height: 16)),
+                        const SliverToBoxAdapter(
+                          child: Divider(color: AppColors.bgLevel2, height: 1),
+                        ),
+                        const SliverToBoxAdapter(child: SizedBox(height: 16)),
+                        SliverToBoxAdapter(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 20),
+                            child: ClipRRect(
+                              child: AnimatedSwitcher(
+                                duration: const Duration(milliseconds: 280),
+                                switchInCurve: Curves.easeOutCubic,
+                                switchOutCurve: Curves.easeInCubic,
+                                transitionBuilder: (child, animation) {
+                                  final offsetTween = Tween<Offset>(
+                                    begin: const Offset(0, 1),
+                                    end: Offset.zero,
                                   );
-                                  _selectedDate = null;
-                                }),
-                              ),
-                              const SizedBox(height: 16),
-                              const Divider(color: AppColors.bgLevel2, height: 1),
-                              const SizedBox(height: 16),
-                                ClipRRect(
-                                  child: AnimatedSwitcher(
-                                    duration: const Duration(milliseconds: 280),
-                                    switchInCurve: Curves.easeOutCubic,
-                                    switchOutCurve: Curves.easeInCubic,
-                                    transitionBuilder: (child, animation) {
-                                      final offsetTween = Tween<Offset>(
-                                      begin: const Offset(0, 1),
-                                      end: Offset.zero,
-                                    );
-                                    return ClipRRect(
-                                      child: SlideTransition(
-                                        position: animation.drive(offsetTween),
-                                        child: child,
-                                      ),
-                                    );
-                                  },
-                                    child: selectedDayEvent != null
-                                        ? _SelectedEventCard(
-                                            key: ValueKey(selectedDayEvent.id),
-                                            event: selectedDayEvent,
-                                          )
-                                        : Padding(
-                                          key: const ValueKey('empty'),
-                                          padding: const EdgeInsets.symmetric(
-                                            vertical: 24,
-                                          ),
-                                          child: Text(
-                                            'No Events',
-                                            style: AppTextStyles.body.copyWith(
-                                              color: Colors.white,
-                                            ),
+                                  return ClipRRect(
+                                    child: SlideTransition(
+                                      position: animation.drive(offsetTween),
+                                      child: child,
+                                    ),
+                                  );
+                                },
+                                child: selectedDayEvent != null
+                                    ? _SelectedEventCard(
+                                        key: ValueKey(selectedDayEvent.id),
+                                        event: selectedDayEvent,
+                                      )
+                                    : Padding(
+                                        key: const ValueKey('empty'),
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 24,
+                                        ),
+                                        child: Text(
+                                          'No Events',
+                                          style: AppTextStyles.body.copyWith(
+                                            color: Colors.white,
                                           ),
                                         ),
-                                  ),
-                                ),
-                            ],
+                                      ),
+                              ),
+                            ),
                           ),
-                        )
-                      : _EventsHistoryList(organizer: organizer),
+                        ),
+                      ] else
+                        _EventsHistorySliver(organizer: organizer),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -284,21 +308,15 @@ class _OrganizerHeaderInfo extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 12),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(12),
-          child: Container(
-            width: 72,
-            height: 88,
-            color: AppColors.bgLevel2,
-            child: organizer.photoPath != null
-                ? Image.asset(organizer.photoPath!, fit: BoxFit.cover)
-                : Center(
-                    child: Image.asset(
-                      'assets/images/photo.png',
-                      width: 32,
-                      height: 32,
-                    ),
-                  ),
+
+        SizedBox(
+          width: 100,
+          height: 100,
+          child: OrganizerAvatar(
+            photoPath: organizer.photoPath,
+            size: 88,
+            borderRadius: 12,
+            placeholderIconSize: 32,
           ),
         ),
       ],
@@ -376,10 +394,9 @@ class _SelectedEventCard extends StatelessWidget {
 
   final Event event;
 
-  String? get _timeRange =>
-      event.startTime != null && event.endTime != null
-          ? '${event.startTime}–${event.endTime}'
-          : null;
+  String? get _timeRange => event.startTime != null && event.endTime != null
+      ? '${event.startTime}–${event.endTime}'
+      : null;
 
   @override
   Widget build(BuildContext context) {
@@ -418,51 +435,58 @@ class _SelectedEventCard extends StatelessWidget {
   }
 }
 
-class _EventsHistoryList extends StatelessWidget {
-  const _EventsHistoryList({required this.organizer});
+class _EventsHistorySliver extends StatelessWidget {
+  const _EventsHistorySliver({required this.organizer});
 
   final Organizer organizer;
 
   @override
   Widget build(BuildContext context) {
     final eventProvider = context.watch<EventProvider>();
-    final pastEvents = organizerEvents(eventProvider, organizer.id, pastOnly: true);
+    final pastEvents = organizerEvents(
+      eventProvider,
+      organizer.id,
+      pastOnly: true,
+    );
 
     if (pastEvents.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 40),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                'No event history yet',
-                style: AppTextStyles.body.copyWith(
-                  fontWeight: FontWeight.w600,
+      return SliverFillRemaining(
+        hasScrollBody: false,
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 40),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'No event history yet',
+                  style: AppTextStyles.body.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Assign this organizer to any event, and it will appear here.',
-                textAlign: TextAlign.center,
-                style: AppTextStyles.footnote.copyWith(
-                  color: AppColors.txtLevel3,
+                const SizedBox(height: 8),
+                Text(
+                  'Assign this organizer to any event, and it will appear here.',
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.footnote.copyWith(
+                    color: AppColors.txtLevel3,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       );
     }
 
-    return ListView.separated(
+    return SliverPadding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-      itemCount: pastEvents.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 12),
-      itemBuilder: (context, index) {
-        final event = pastEvents[index];
-        return _PastEventCard(event: event);
-      },
+      sliver: SliverList.separated(
+        itemCount: pastEvents.length,
+        separatorBuilder: (_, __) => const SizedBox(height: 12),
+        itemBuilder: (context, index) =>
+            _PastEventCard(event: pastEvents[index]),
+      ),
     );
   }
 }
@@ -481,8 +505,11 @@ class _PastEventCard extends StatelessWidget {
         decoration: const BoxDecoration(color: AppColors.bgLevel2),
         child: Stack(
           children: [
-            // TODO: заменить на EventImage(path: event.photoAsset) когда есть фото
-            Positioned.fill(child: Container(color: AppColors.bgLevel1)),
+            Positioned.fill(
+              child: event.photoAsset != null
+                  ? EventImage(path: event.photoAsset!)
+                  : Container(color: AppColors.bgLevel1),
+            ),
             Positioned(
               top: 10,
               left: 10,

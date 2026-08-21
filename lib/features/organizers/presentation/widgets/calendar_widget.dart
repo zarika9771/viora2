@@ -1,5 +1,7 @@
 // lib/features/organizers/presentation/widgets/calendar_widget.dart
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:viora/core/theme/app_colors.dart';
@@ -137,6 +139,8 @@ class CalendarWidget extends StatelessWidget {
 }
 
 
+// calendar_widget.dart — заменить класс _DayCell целиком и добавить painter ниже
+
 class _DayCell extends StatelessWidget {
   const _DayCell({
     required this.day,
@@ -152,33 +156,96 @@ class _DayCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color? borderColor = hasEvent && !isSelected ? AppColors.primary : null;
-
     final Color fillColor = isSelected
         ? AppColors.primary
         : Colors.white.withValues(alpha: 0.08);
 
+    // День с событием, но не выбранный — пунктирная обводка
+    final bool showDashedBorder = hasEvent && !isSelected;
+
     return GestureDetector(
       onTap: onTap,
       child: Center(
-        child: Container(
+        child: SizedBox(
           width: 30,
           height: 30,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: fillColor,
-            border: borderColor != null ? Border.all(color: borderColor, width: 1) : null,
-          ),
-          alignment: Alignment.center,
-          child: Text(
-            '$day',
-            style: AppTextStyles.body.copyWith(
-              color: AppColors.txtLevel1,
-              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w400,
-            ),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Container(
+                width: 30,
+                height: 30,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: fillColor,
+                ),
+              ),
+              if (showDashedBorder)
+                CustomPaint(
+                  size: const Size(30, 30),
+                  painter: _DashedCirclePainter(color: AppColors.primary),
+                ),
+              Text(
+                '$day',
+                style: AppTextStyles.body.copyWith(
+                  color: AppColors.txtLevel1,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w400,
+                ),
+              ),
+            ],
           ),
         ),
       ),
     );
   }
+}
+
+/// Пунктирная окружность — для дней с ивентом, которые сейчас не выбраны.
+class _DashedCirclePainter extends CustomPainter {
+  _DashedCirclePainter({
+    required this.color,
+    this.strokeWidth = 1.2,
+    this.dashWidth = 6,
+    this.gapWidth = 6,
+  });
+
+  final Color color;
+  final double strokeWidth;
+  final double dashWidth;
+  final double gapWidth;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth;
+
+    final radius = (size.shortestSide - strokeWidth) / 2;
+    final center = Offset(size.width / 2, size.height / 2);
+    final circumference = 2 * math.pi * radius;
+
+    final dashCount = (circumference / (dashWidth + gapWidth)).floor();
+    final dashAngle = (dashWidth / circumference) * 2 * math.pi;
+    final gapAngle = (gapWidth / circumference) * 2 * math.pi;
+
+    double startAngle = -math.pi / 2;
+    for (int i = 0; i < dashCount; i++) {
+      canvas.drawArc(
+        Rect.fromCircle(center: center, radius: radius),
+        startAngle,
+        dashAngle,
+        false,
+        paint,
+      );
+      startAngle += dashAngle + gapAngle;
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DashedCirclePainter oldDelegate) =>
+      oldDelegate.color != color ||
+      oldDelegate.strokeWidth != strokeWidth ||
+      oldDelegate.dashWidth != dashWidth ||
+      oldDelegate.gapWidth != gapWidth;
 }

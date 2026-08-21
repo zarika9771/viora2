@@ -42,7 +42,7 @@ class SettingsScreen extends StatelessWidget {
             child: LayoutBuilder(
               builder: (context, constraints) {
                 const horizontalPadding = 20.0;
-                const maxCardWidth = 343.0;
+                const maxCardWidth = 460.0;
                 final availableWidth = constraints.maxWidth - horizontalPadding * 2;
                 final cardWidth = availableWidth < maxCardWidth ? availableWidth : maxCardWidth;
 
@@ -107,7 +107,7 @@ class _SettingsCard extends StatelessWidget {
                 if (i != _items.length - 1)
                   Divider(
                     color: Colors.white.withValues(alpha: 0.08),
-                    height: 1,
+                    height: 7,
                     thickness: 1,
                   ),
               ],

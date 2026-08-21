@@ -97,11 +97,10 @@ class _AddEditOrganizerDialogState extends State<AddEditOrganizerDialog> {
     super.dispose();
   }
 
-  bool get _isValid =>
+ bool get _isValid =>
     _nameCtrl.text.trim().isNotEmpty &&
     _roleCtrl.text.trim().isNotEmpty &&
-    _phoneCtrl.text.trim().isNotEmpty &&
-    _photoPath != null;
+    _phoneCtrl.text.trim().isNotEmpty;
 
 bool get _hasChanges =>
     _nameCtrl.text != _initialName ||
@@ -110,7 +109,7 @@ bool get _hasChanges =>
     _photoPath != _initialPhoto;
 
   bool get _canSave => _isValid && (!_isEdit || _hasChanges);
-
+  
   Future<void> _pickPhoto() async {
     final picker = ImagePicker();
     final picked = await picker.pickImage(
